@@ -1,0 +1,119 @@
+---
+import Layout from "../../components/Layout.astro";
+import Image from "../../components/PlaceholderImage.astro";
+import Metrics from "../../components/Metrics.astro";
+import { getCollection } from "astro:content";
+export async function getStaticPaths() {
+  const items = (await getCollection("cases")).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return items.map(({ id, data }, i) => ({
+    params: { slug: id },
+    props: {
+      d: data,
+      others: [
+        items[(i + items.length - 1) % items.length],
+        items[(i + 1) % items.length],
+      ],
+    },
+  }));
+}
+const { d, others } = Astro.props;
+---
+
+<Layout title={d.title} description={d.subtitle}>
+  <article class="wrap">
+    <section class="intro">
+      <div class="row">
+        <a href={import.meta.env.BASE_URL + "#works"}>← 返回作品</a>
+        <small>
+          <i style={"background:" + d.accentColor} /> {d.categoryLabel}
+        </small>
+      </div>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.subtitle}</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 my-10">
+        {[
+          ["Role", d.role],
+          ["Timeline", d.timeline || "—"],
+          ["Client / Industry", d.client],
+          ["Deliverables", d.deliverables.join(" · ")],
+        ].map(([k, v]) => (
+          <div>
+            <small class="block mb-2">{k}</small>
+            {v}
+          </div>
+        ))}
+      </div>
+      <Image image={d.coverImage} />
+      {d.highlightMetrics.length > 0 && <Metrics items={d.highlightMetrics} />}
+    </section>
+    <section class="detail border-b" data-enter>
+      <h2>项目背景</h2>
+      <div>
+        <p class="lead">{d.context.background}</p>
+        {d.context.painPoints.map((x) => (
+          <p class="mt-5">— {x}</p>
+        ))}
+      </div>
+    </section>
+    <section class="detail" data-enter>
+      <h2>设计决策</h2>
+      <div>
+        {d.decisions.map((x, i) => (
+          <div class="mb-8">
+            <small>0{i + 1}</small>
+            <h3>{x.title}</h3>
+            <p>{x.detail}</p>
+          </div>
+        ))}
+        <div class="flex gap-3">
+          {d.palette.map((x) => (
+            <div class="grow">
+              <div class="h-16 rounded mb-2" style={"background:" + x} />
+              <small>{x}</small>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section>
+      {d.sections
+        .filter((x) => x.type !== "metrics-strip")
+        .map((x) => (
+          <div class="mb-16" data-enter>
+            <h3>{x.title}</h3>
+
+            <div
+              class:list={[
+                "grid gap-6",
+                { "md:grid-cols-2": x.images.length === 2 },
+              ]}
+            >
+              {x.images.map((img) => (
+                <Image image={img} />
+              ))}
+            </div>
+          </div>
+        ))}
+    </section>
+    <section class="detail outcome" data-enter>
+      <h2>项目复盘</h2>
+      <div>
+        <p class="lead">{d.outcome.summary}</p>
+        {d.outcome.takeaways.map((x) => (
+          <p class="mt-4">{x}</p>
+        ))}
+      </div>
+    </section>
+    <section class="grid md:grid-cols-2 gap-8 my-20">
+      {others.map(({ id, data }, i) => (
+        <a href={import.meta.env.BASE_URL + "works/" + id + "/"}>
+          <small class="block mb-4">{i ? "下一篇 →" : "← 上一篇"}</small>
+          <Image image={data.coverImage} />
+          <h3>{data.shortTitle}</h3>
+        </a>
+      ))}
+    </section>
+  </article>
+</Layout>

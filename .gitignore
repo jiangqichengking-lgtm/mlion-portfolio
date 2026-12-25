@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+*.log
+pages-dist/
+
+.env*
+qa/
+preview.mjs
+offline.html
+*.vbs

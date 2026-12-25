@@ -1,0 +1,21 @@
+---
+const { image, ratio = image.aspect } = Astro.props;
+const src = image.src || image.imageSrc;
+---
+
+<div class="media" style={"--ratio:" + ratio}>
+  {src ? (
+    <img
+      src={src.startsWith("/") ? import.meta.env.BASE_URL + src.slice(1) : src}
+      alt={image.alt || image.description}
+      loading="lazy"
+    />
+  ) : (
+    <div class="placeholder">
+      <small>
+        {image.id} · {ratio.replace("/", ":")}
+      </small>
+      {image.placeholderNote}
+    </div>
+  )}
+</div>

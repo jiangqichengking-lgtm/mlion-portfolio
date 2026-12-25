@@ -1,0 +1,87 @@
+---
+import Layout from "../components/Layout.astro";
+import Hero from "../components/Hero.astro";
+import Works from "../components/Works.astro";
+import Posters from "../components/Posters.astro";
+import s from "../data/site.json";
+const jobs = [
+  ["2025.03 – 至今", "广州力动体育科技有限公司", "品牌设计师"],
+  ["2021.03 – 2024.01", "广州诗尼曼家居股份有限公司", "品牌设计师"],
+  ["2018.06 – 2021.03", "广州爱康伊品实业有限公司", "设计主管"],
+];
+---
+
+<Layout>
+  <Hero />
+  <section class="wrap blockspace" id="works">
+    <small>01 / Selected works</small>
+    <h2>精选案例</h2>
+    <Works />
+  </section>
+  <Posters />
+  <section class="wrap blockspace border-t" id="about">
+    <div class="split" data-enter>
+      <div>
+        <small>03 / About me</small>
+        <h2>关于我</h2>
+        <p class="lead">
+          我是黄美玲，常驻广州的品牌视觉设计师。
+          <br />
+          从品牌定位出发，让视觉语言贯穿产品、包装与营销现场。
+        </p>
+        {s.resumeUrl && (
+          <a
+            class="pill"
+            href={
+              s.resumeUrl.startsWith("/")
+                ? import.meta.env.BASE_URL + s.resumeUrl.slice(1)
+                : s.resumeUrl
+            }
+          >
+            下载简历 ↓
+          </a>
+        )}
+      </div>
+      <div>
+        <div class="grid grid-cols-2 gap-3 mb-8">
+          {[
+            "品牌 0-1 视觉构建",
+            "全渠道营销统筹",
+            "产品包装全案",
+            "AIGC 赋能提效",
+          ].map((x) => (
+            <div class="ability">{x}</div>
+          ))}
+        </div>
+        {jobs.map(([date, name, role]) => (
+          <div class="job border-t py-5">
+            <small>{date}</small>
+            <div>{name}</div>
+            <p>{role}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div
+      class="steps grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6"
+      data-enter
+    >
+      {[
+        ["商业洞察", "访谈业务团队，梳理用户购买动机"],
+        ["逻辑与风格定义", "按核心卖点搭建情绪板与色板"],
+        ["草图推演", "绘制多版构图，测试信息优先级"],
+        ["AIGC 赋能生成", "固定提示词，批量生成场景底图"],
+        ["跨部门敏捷落地", "与供应商核对刀版并跟进打样"],
+        ["复盘与资产沉淀", "对照投放反馈，整理可复用模板"],
+      ].map(([x, note], i) => (
+        <div>
+          <small>
+            0{i + 1} {i < 5 && <span> →</span>}
+          </small>
+          {x}
+          <p>{note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>

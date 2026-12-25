@@ -1,0 +1,14 @@
+---
+interface Props {
+  items: { label: string; value: string }[];
+}
+---
+
+<div class="metrics">
+  {Astro.props.items.map((x) => (
+    <div>
+      <strong>{x.value}</strong>
+      {x.label}
+    </div>
+  ))}
+</div>

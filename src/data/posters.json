@@ -1,0 +1,90 @@
+[
+  {
+    "id": "IMG-P-01",
+    "order": 1,
+    "title": "力动 T7",
+    "series": "力动 T7 / 七夕",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "力动 T7",
+    "description": "以陡峭高坡衬托力动 T7 的全地形运动表现。"
+  },
+  {
+    "id": "IMG-P-02",
+    "order": 2,
+    "title": "七夕",
+    "series": "力动 T7 / 七夕",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "七夕",
+    "description": "双人并肩运动，暖粉与天蓝交织出七夕的亲密感。"
+  },
+  {
+    "id": "IMG-P-03",
+    "order": 3,
+    "title": "Spotlight 灯具详情 01",
+    "series": "Spotlight 灯具详情",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "Spotlight 灯具详情 01",
+    "description": "暗黑科技风以冷光勾勒灯体，突出散热结构。"
+  },
+  {
+    "id": "IMG-P-04",
+    "order": 4,
+    "title": "Spotlight 灯具详情 02",
+    "series": "Spotlight 灯具详情",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "Spotlight 灯具详情 02",
+    "description": "聚光与暗部形成对比，直观呈现灯具防眩效果。"
+  },
+  {
+    "id": "IMG-P-05",
+    "order": 5,
+    "title": "节气",
+    "series": "节气节日",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "节气",
+    "description": "用极简几何图形提炼物候，以色彩变化标记节气。"
+  },
+  {
+    "id": "IMG-P-06",
+    "order": 6,
+    "title": "节日",
+    "series": "节气节日",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "节日",
+    "description": "以节日代表色衬托简洁图形，传达欢庆气氛。"
+  },
+  {
+    "id": "IMG-P-07",
+    "order": 7,
+    "title": "家居日历 01",
+    "series": "家居日历",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "家居日历 01",
+    "description": "2023 家居月历以大号月份数字串联室内空间。"
+  },
+  {
+    "id": "IMG-P-08",
+    "order": 8,
+    "title": "家居日历 02",
+    "series": "家居日历",
+    "year": "",
+    "aspect": "3/4",
+    "imageSrc": "",
+    "placeholderNote": "家居日历 02",
+    "description": "2023 家居月历借空间留白排布大数字与日期。"
+  }
+]

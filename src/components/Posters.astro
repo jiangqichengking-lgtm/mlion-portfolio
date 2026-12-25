@@ -1,0 +1,121 @@
+---
+import posters from "../data/posters.json";
+import Image from "./PlaceholderImage.astro";
+const items = posters.sort((a, b) => a.order - b.order);
+---
+
+<section id="posters" class="blockspace border-t">
+  <div class="wrap row">
+    <div>
+      <small>02 / Posters</small>
+      <h2>海报选集</h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <small class="counter"></small>
+      <button aria-label="上一张" class="round">
+        ←
+      </button>
+      <button aria-label="下一张" class="round">
+        →
+      </button>
+    </div>
+  </div>
+  <div class="track">
+    {items.map((x) => (
+      <button aria-label={x.title}>
+        <Image image={x} />
+        <div class="row mt-4">
+          {x.title}
+          <small>{x.year}</small>
+        </div>
+      </button>
+    ))}
+  </div>
+  <div class="wrap progress">
+    <div></div>
+  </div>
+  <dialog id="lightbox" aria-label="海报大图">
+    <button class="close" aria-label="关闭大图">
+      ×
+    </button>
+    {items.map((x) => (
+      <figure hidden>
+        <Image image={x} />
+        <figcaption class="text-center mt-4">{x.description}</figcaption>
+      </figure>
+    ))}
+    <div class="flex justify-center items-center gap-5 mt-4">
+      <button aria-label="上一张" class="round">
+        ←
+      </button>
+      <small class="counter"></small>
+      <button aria-label="下一张" class="round">
+        →
+      </button>
+    </div>
+  </dialog>
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const box = document.querySelector<HTMLDialogElement>("#lightbox");
+    if (!box) return;
+    const track = document.querySelector<HTMLElement>(".track")!,
+      cards = track.querySelectorAll("button"),
+      figs = box.querySelectorAll("figure"),
+      n = cards.length;
+    let current = 0,
+      start = 0;
+    function show(i: number, scroll = true) {
+      current = (i + n) % n;
+      figs.forEach((f, j) => (f.hidden = current !== j));
+      document
+        .querySelectorAll(".counter")
+        .forEach(
+          (el) =>
+            (el.textContent =
+              String(current + 1).padStart(2, "0") +
+              " / " +
+              String(n).padStart(2, "0")),
+        );
+      document.querySelector<HTMLElement>(".progress div")!.style.width =
+        ((current + 1) / n) * 100 + "%";
+      if (scroll)
+        track.scrollLeft = cards[current].offsetLeft - cards[0].offsetLeft;
+    }
+    show(0);
+    track.onscroll = () => {
+      if (!box.open)
+        show(
+          Math.round(
+            track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft),
+          ),
+          false,
+        );
+    };
+    cards.forEach(
+      (c, i) =>
+        (c.onclick = () => {
+          box.showModal();
+          show(i);
+        }),
+    );
+    document
+      .querySelectorAll<HTMLButtonElement>("#posters .round")
+      .forEach((b, i) => (b.onclick = () => show(current + (i % 2 ? 1 : -1))));
+    box.onclick = (e) => {
+      if (e.target === box || (e.target as Element).closest(".close"))
+        box.close();
+    };
+    box.onkeydown = (e) => {
+      if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        show(current + (e.key === "ArrowRight" ? 1 : -1));
+      }
+    };
+    box.ontouchstart = (e) => (start = e.touches[0].clientX);
+    box.ontouchend = (e) => {
+      const dx = start - e.changedTouches[0].clientX;
+      if (Math.abs(dx) >= 48) show(current + Math.sign(dx));
+    };
+  });
+</script>

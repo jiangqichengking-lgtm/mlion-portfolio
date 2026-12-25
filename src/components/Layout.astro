@@ -1,0 +1,170 @@
+---
+import s from "../data/site.json";
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource-variable/noto-sans-sc";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/main.css";
+import { ClientRouter, fade } from "astro:transitions";
+const { title = "品牌视觉设计作品集", description = s.heroSubtitle } =
+  Astro.props;
+const name = title + " · " + s.brand + " " + s.fullName;
+const base = import.meta.env.BASE_URL;
+const links = ["Works", "Posters", "About", "Contact"];
+const href = (x: string) =>
+  s.enableWorksArchivePage && x === "Works"
+    ? base + "works/"
+    : base + "#" + x.toLowerCase();
+---
+
+<!doctype html>
+<html lang="zh-CN" transition:animate={fade({ duration: "240ms" })}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{name}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:image"
+      content={
+        new URL(base + "images/IMG-OG-COVER.png", Astro.site ?? Astro.url).href
+      }
+    />
+    <link rel="icon" href={base + "favicon.svg"} />
+    <ClientRouter />
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap flex items-center justify-between h-full">
+        <a class="logo" href={base}>
+          {s.brand}
+        </a>
+        <nav class="hidden md:flex items-center gap-10">
+          {links.map((x) => (
+            <a class:list={{ pill: x === "Contact" }} href={href(x)}>
+              {x}
+            </a>
+          ))}
+        </nav>
+        <button
+          class="menu md:hidden"
+          aria-label="展开菜单"
+          aria-controls="drawer"
+          aria-expanded="false"
+        ></button>
+      </div>
+    </header>
+    <dialog id="drawer">
+      <button class="close" aria-label="关闭菜单">
+        ×
+      </button>
+      {links.map((x) => (
+        <a href={href(x)}>{x}</a>
+      ))}
+      <button class="copy pill" aria-live="polite">
+        复制邮箱
+      </button>
+    </dialog>
+    <main>
+      <slot />
+    </main>
+    <footer id="contact">
+      <div class="wrap">
+        <div class="split contact">
+          <div>
+            <small>Contact</small>
+            <h2>一起做点有意思的设计。</h2>
+            <div class="flex flex-wrap items-center gap-4">
+              <a class="email" href={"mailto:" + s.email}>
+                {s.email}
+              </a>
+              <button class="copy pill" data-email={s.email} aria-live="polite">
+                复制邮箱
+              </button>
+            </div>
+          </div>
+          {s.showWechatQr && (
+            <div class="flex items-center gap-4 md:justify-end">
+              <img
+                class="qr"
+                src={base + s.wechatQrImage.slice(1)}
+                alt="微信二维码"
+                width="128"
+                height="128"
+                loading="lazy"
+              />
+              <p>{s.wechatIdNote}</p>
+            </div>
+          )}
+        </div>
+        <div class="row border-t py-6">
+          <small>© 2026 Mlion · 黄美玲</small>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      document.addEventListener("astro:page-load", () => {
+        const header = document.querySelector("header")!,
+          drawer = document.querySelector<HTMLDialogElement>("#drawer")!,
+          menu = document.querySelector(".menu")!;
+        const update = () => header.classList.toggle("scrolled", scrollY > 24);
+        update();
+        window.onscroll = update;
+        menu.addEventListener("click", () => {
+          drawer.showModal();
+          menu.setAttribute("aria-expanded", "true");
+        });
+        drawer.onclose = () => menu.setAttribute("aria-expanded", "false");
+        drawer.onclick = (e) => {
+          if ((e.target as Element).closest("a,.close")) drawer.close();
+        };
+        document.querySelectorAll<HTMLButtonElement>(".copy").forEach(
+          (b) =>
+            (b.onclick = async () => {
+              const email =
+                document.querySelector<HTMLElement>("[data-email]")!.dataset
+                  .email!;
+              try {
+                await navigator.clipboard.writeText(email);
+                b.classList.add("copied");
+                b.textContent = "已复制 ✓";
+              } catch {
+                b.textContent = email;
+              }
+              setTimeout(() => {
+                b.classList.remove("copied");
+                b.textContent = "复制邮箱";
+              }, 2000);
+            }),
+        );
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry, i) => {
+              if (entry.isIntersecting) {
+                const el = entry.target as HTMLElement;
+                el.style.transitionDelay = Math.min(i, 3) * 80 + "ms";
+                el.classList.remove("pending");
+                io.unobserve(el);
+              }
+            }),
+          { threshold: 0.12 },
+        );
+        document.querySelectorAll("[data-enter]").forEach((el) => {
+          if (
+            el.getBoundingClientRect().top > innerHeight &&
+            el.clientHeight < innerHeight * 6
+          ) {
+            el.classList.add("pending");
+            io.observe(el);
+          }
+        });
+        document.addEventListener("astro:before-swap", () => io.disconnect(), {
+          once: true,
+        });
+      });
+    </script>
+  </body>
+</html>

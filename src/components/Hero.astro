@@ -1,0 +1,117 @@
+---
+import s from "../data/site.json";
+---
+
+<section class="hero">
+  <div class="aura" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+    <svg
+      viewBox="0 0 1440 850"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke="#8C6D53"
+    >
+      <path opacity=".20" d="M-50 740 C640 780 740 125 1500 130" />
+      <path
+        opacity=".13"
+        stroke-width=".8"
+        d="M-50 790 C780 720 760 58 1510 190"
+      />
+      <path
+        opacity=".09"
+        stroke-width=".6"
+        d="M-50 830 C870 590 880 15 1520 255"
+      />
+    </svg>
+  </div>
+  <div class="wrap stage">
+    <div class="row border-b pb-5">
+      <small>Portfolio · {s.yearsSpan}</small>
+      <small class="status">
+        Guangzhou
+        <span class="hidden md:inline"> · Available for collaboration</span>
+        <span class="md:hidden">, CN</span>
+      </small>
+    </div>
+    <div>
+      <h1>
+        {s.heroTitle[0]}
+        <br />
+        {s.heroTitle[1]}
+      </h1>
+      <div class="split identity">
+        <div>
+          {s.brand} <em>·</em> <span>{s.fullName}</span>
+        </div>
+        <p>
+          {s.heroSubtitle.split(" · ")[0]}
+          <br />
+          <span>{s.heroSubtitle.split(" · ")[1].split("、")[0]}、</span>
+          <span>{s.heroSubtitle.split("、")[1]}</span>
+        </p>
+      </div>
+    </div>
+    <div class="row border-t pt-6">
+      <div class="flex gap-3">
+        <a class="pill dark" href="#works">
+          浏览精选案例 ↓
+        </a>
+        <a class="pill" href="#about">
+          关于我与联系
+        </a>
+      </div>
+      <small class="hidden md:flex items-center gap-4">
+        Scroll to explore <b></b>
+      </small>
+    </div>
+  </div>
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const el = document.querySelector<HTMLElement>(".hero");
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lines = el.querySelectorAll("path"),
+      desktop = matchMedia("(min-width:768px)");
+    let x = 0,
+      y = 0,
+      a = 0,
+      b = 0,
+      id = 0;
+    el.onpointermove = (e) => {
+      x = (e.clientX / innerWidth) * 2 - 1;
+      y = (e.clientY / innerHeight) * 2 - 1;
+    };
+    function tick() {
+      if (desktop.matches) {
+        a += (x - a) * 0.06;
+        b += (y - b) * 0.06;
+        lines.forEach((l, i) => {
+          const n = [18, 11, 6][i];
+          l.style.transform =
+            "translate(" +
+            a * n +
+            "px," +
+            (b * n + 36 * Math.min(scrollY / innerHeight, 1)) +
+            "px)";
+        });
+      }
+      id = requestAnimationFrame(tick);
+    }
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(id);
+      el.classList.toggle("paused", !e.isIntersecting);
+      if (e.isIntersecting && desktop.matches) tick();
+    });
+    io.observe(el);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        io.disconnect();
+        cancelAnimationFrame(id);
+      },
+      { once: true },
+    );
+  });
+</script>
